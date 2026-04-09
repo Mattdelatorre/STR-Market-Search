@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STR Investor Intelligence — Qualifying Markets Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0d1b2a;
+  --navy-light: #162435;
+  --navy-mid: #1e3048;
+  --accent: #c8a96e;
+  --accent-light: #e8c98e;
+  --accent-dim: rgba(200,169,110,0.15);
+  --green: #2dd4a0;
+  --green-dim: rgba(45,212,160,0.12);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.12);
+  --red: #ef4444;
+  --text: #e8e4dc;
+  --text-muted: #8a9bb0;
+  --text-dim: #5a6a7a;
+  --border: rgba(200,169,110,0.18);
+  --border-light: rgba(255,255,255,0.06);
+  --card-bg: rgba(22,36,53,0.7);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--navy);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(200,169,110,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 90%, rgba(45,212,160,0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* HEADER */
+header {
+  position: relative;
+  z-index: 10;
+  padding: 48px 48px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-icon {
+  width: 42px; height: 42px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent);
+  font-size: 18px;
+}
+
+.brand-text h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--accent);
+  letter-spacing: 0.01em;
+}
+.brand-text p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.header-meta {
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+.header-meta span { color: var(--accent); font-weight: 500; }
+
+/* CRITERIA BANNER */
+.criteria-bar {
+  position: relative;
+  z-index: 10;
+  padding: 16px 48px;
+  background: var(--navy-light);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.criteria-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.criterion {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+  background: rgba(45,212,160,0.08);
+  border: 1px solid rgba(45,212,160,0.2);
+  border-radius: 99px;
+  padding: 3px 10px;
+}
+.criterion::before {
+  content: '✓';
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* MAIN LAYOUT */
+main {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: calc(100vh - 140px);
+}
+
+/* SIDEBAR */
+aside {
+  border-right: 1px solid var(--border-light);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.sidebar-section-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+/* Search */
+.search-wrap { position: relative; }
+.search-wrap svg {
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.4;
+  pointer-events: none;
+}
+#search {
+  width: 100%;
+  padding: 9px 12px 9px 36px;
+  background: var(--navy-mid);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+#search:focus { border-color: var(--accent); }
+#search::placeholder { color: var(--text-dim); }
+
+/* Filter groups */
+.filter-group { display: flex; flex-direction: column; gap: 4px; }
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  width: 100%;
+}
+.filter-btn:hover { background: var(--navy-mid); color: var(--text); }
+.filter-btn.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid rgba(200,169,110,0.3);
+}
+.filter-btn .count-pill {
+  font-size: 10px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 99px;
+  padding: 1px 7px;
+  color: var(--text-dim);
+  min-width: 24px;
+  text-align: center;
+}
+.filter-btn.active .count-pill {
+  background: rgba(200,169,110,0.2);
+  color: var(--accent);
+}
+
+/* Status filters */
+.status-filters { display: flex; flex-direction: column; gap: 4px; }
+.status-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  width: 100%;
+}
+.status-btn:hover { background: var(--navy-mid); }
+.status-btn.active { background: var(--navy-mid); color: var(--text); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-pass { background: var(--green); }
+.dot-warn { background: var(--amber); }
+.dot-all { background: var(--text-muted); }
+
+/* State grid */
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.state-btn {
+  padding: 6px 4px;
+  text-align: center;
+  font-size: 11px;
+  font-family: 'DM Sans', sans-serif;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 400;
+}
+.state-btn:hover { border-color: var(--accent); color: var(--accent); }
+.state-btn.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* DATA SOURCE NOTE */
+.data-note {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light);
+  font-size: 10px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+.data-note a { color: var(--accent); text-decoration: none; }
+
+/* CONTENT AREA */
+.content { display: flex; flex-direction: column; }
+
+/* Stats bar */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--border-light);
+}
+.stat {
+  padding: 20px 28px;
+  border-right: 1px solid var(--border-light);
+}
+.stat:last-child { border-right: none; }
+.stat-n {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-l {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Sort/view bar */
+.view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 28px;
+  border-bottom: 1px solid var(--border-light);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.view-bar-left {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.view-bar-left span { color: var(--text); font-weight: 500; }
+
+.sort-group { display: flex; align-items: center; gap: 6px; }
+.sort-label { font-size: 11px; color: var(--text-dim); }
+.sort-select {
+  background: var(--navy-mid);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  padding: 4px 8px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* CARDS GRID */
+.cards-area {
+  padding: 24px 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  align-content: start;
+  flex: 1;
+}
+
+/* MARKET CARD */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.2s, transform 0.15s;
+  cursor: default;
+  backdrop-filter: blur(4px);
+}
+.card:hover {
+  border-color: rgba(200,169,110,0.35);
+  transform: translateY(-1px);
+}
+.card.pass { border-left: 3px solid var(--green); }
+.card.warn { border-left: 3px solid var(--amber); }
+
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+
+.card-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.3;
+}
+.card-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.status-badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+.badge-pass {
+  background: var(--green-dim);
+  color: var(--green);
+  border: 1px solid rgba(45,212,160,0.25);
+}
+.badge-warn {
+  background: var(--amber-dim);
+  color: var(--amber);
+  border: 1px solid rgba(245,158,11,0.25);
+}
+
+/* Tags */
+.card-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag {
+  font-size: 10px;
+  color: var(--text-dim);
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-light);
+  border-radius: 99px;
+  padding: 2px 8px;
+}
+.tag.geo { color: var(--accent); border-color: rgba(200,169,110,0.2); background: var(--accent-dim); }
+
+/* Note */
+.card-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  border-top: 1px solid var(--border-light);
+  padding-top: 10px;
+}
+
+/* Flag */
+.card-flag {
+  font-size: 11px;
+  color: var(--amber);
+  background: var(--amber-dim);
+  border: 1px solid rgba(245,158,11,0.2);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  line-height: 1.5;
+}
+.card-flag::before { content: '⚠ '; }
+
+/* Criteria checks */
+.criteria-checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--text-dim);
+}
+.check-item.ok { color: rgba(45,212,160,0.7); }
+.check-item.no { color: rgba(245,158,11,0.7); }
+.check-mark { font-size: 10px; }
+
+/* Source link */
+.card-source {
+  margin-top: 2px;
+  font-size: 10px;
+}
+.card-source a {
+  color: var(--accent);
+  text-decoration: none;
+  opacity: 0.7;
+  transition: opacity 0.15s;
+}
+.card-source a:hover { opacity: 1; }
+
+/* EMPTY */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-dim);
+}
+.empty-state h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+/* FOOTER */
+footer {
+  position: relative;
+  z-index: 10;
+  border-top: 1px solid var(--border-light);
+  padding: 16px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+footer a { color: var(--accent); text-decoration: none; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  header { padding: 28px 20px 20px; }
+  .criteria-bar { padding: 12px 20px; }
+  main { grid-template-columns: 1fr; }
+  aside { border-right: none; border-bottom: 1px solid var(--border-light); padding: 20px; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .cards-area { padding: 16px; }
+  footer { padding: 16px 20px; }
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.card { animation: fadeUp 0.3s ease both; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--navy); }
+::-webkit-scrollbar-thumb { background: var(--navy-mid); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>STR Investor Intelligence</h1>
+      <p>Qualifying Markets Database · Powered by Comparent.com</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div>Source: <span>regulations.comparent.com</span></div>
+    <div>5,122 markets researched · Last verified <span>March 2026</span></div>
+    <div>Showing markets that meet <span>all 4 investor criteria</span></div>
+  </div>
+</header>
+
+<div class="criteria-bar">
+  <span class="criteria-label">All markets meet:</span>
+  <span class="criterion">Residential zoning allowed</span>
+  <span class="criterion">Non-owner occupied</span>
+  <span class="criterion">No day limits</span>
+  <span class="criterion">No ban or cap</span>
+  <span class="criterion">Permits OK</span>
+</div>
+
+<main>
+  <aside>
+    <div>
+      <div class="sidebar-section-title">Search</div>
+      <div class="search-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="search" placeholder="Market, state, tag, keyword…">
+      </div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">Market Type</div>
+      <div class="filter-group" id="type-filters"></div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">Status</div>
+      <div class="status-filters">
+        <button class="status-btn active" data-v="all">
+          <span class="dot dot-all"></span> All statuses
+        </button>
+        <button class="status-btn" data-v="pass">
+          <span class="dot dot-pass"></span> Fully qualifies
+        </button>
+        <button class="status-btn" data-v="warn">
+          <span class="dot dot-warn"></span> Conditional / caveat
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title">State</div>
+      <div class="state-grid" id="state-filters"></div>
+    </div>
+
+    <div class="data-note">
+      Data sourced from <a href="https://regulations.comparent.com" target="_blank">regulations.comparent.com</a>. Both "Allowed" and "Restricted" labeled markets were evaluated. Regulations change frequently — always verify with local authorities before investing.
+    </div>
+  </aside>
+
+  <div class="content">
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-n" id="s-shown">0</div>
+        <div class="stat-l">Markets shown</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n" id="s-pass">0</div>
+        <div class="stat-l">Fully qualify</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n" id="s-warn">0</div>
+        <div class="stat-l">Conditional</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n" id="s-states">0</div>
+        <div class="stat-l">States covered</div>
+      </div>
+    </div>
+
+    <div class="view-bar">
+      <div class="view-bar-left">
+        Showing <span id="result-count">—</span> qualifying markets from Comparent's 5,122-market database
+      </div>
+      <div class="sort-group">
+        <span class="sort-label">Sort by</span>
+        <select class="sort-select" id="sort-select">
+          <option value="name">Market name</option>
+          <option value="state">State</option>
+          <option value="pass-first">Fully qualifies first</option>
+          <option value="warn-first">Conditional first</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cards-area" id="cards"></div>
+  </div>
+</main>
+
+<footer>
+  <div>STR Investor Intelligence · Built on <a href="https://regulations.comparent.com" target="_blank">Comparent.com</a> data · March 2026</div>
+  <div>Disclaimer: For informational purposes only. Not legal or financial advice. Always verify with local authorities.</div>
+</footer>
+
+<script>
+const MARKETS = [
+  // ── FLORIDA ──────────────────────────────────────────────────────────
+  {name:"Anna Maria",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Gulf Coast","Manatee County","SB 280 protected","Barrier island"],verdict:"pass",note:"No cap, no residency requirement, no day limits. Annual registration + safety inspection required. Florida SB 280 legally protects against future bans.",flag:null,source:"https://regulations.comparent.com/regulations/florida/anna-maria/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Cape Coral",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Lee County","SW Florida","Condo + SFH eligible","Canal city"],verdict:"pass",note:"Citywide program — SFH, duplex, and condo all eligible. No cap. $350/yr. No residency requirement. Hurricane Ian market has recovered.",flag:null,source:"https://regulations.comparent.com/regulations/florida/cape-coral/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Bonita Springs",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Lee County","SW Florida","Non-owner focused"],verdict:"pass",note:"Explicitly designed for non-owner occupied properties. No cap, no day limits. Out-of-state owners need a local property agent.",flag:null,source:"https://regulations.comparent.com/regulations/florida/bonita-springs/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Mexico Beach",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Gulf County","Panhandle","Post-Hurricane Michael","Budget entry"],verdict:"pass",note:"Annual registration by September 1. No cap, no residency requirement. $100/yr fee. Post-Michael rebuild stock is largely code-compliant.",flag:null,source:"https://regulations.comparent.com/regulations/florida/mexico-beach/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Navarre / Navarre Beach",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Santa Rosa County","Panhandle","Minimal regulation"],verdict:"pass",note:"Tourist Development Tax registration only. Near-zero regulatory barrier. No cap, no residency requirement, no day limits.",flag:null,source:"https://regulations.comparent.com/regulations/florida/navarre-beach/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Lakewood Ranch",state:"FL",region:"Southeast",geo:"Suburban",tags:["Manatee County","Master-planned","DBPR + TDT only"],verdict:"pass",note:"State DBPR license plus Manatee County TDT registration. No local permit cap, no residency requirement, no day limits.",flag:null,source:"https://regulations.comparent.com/regulations/florida/lakewood-ranch/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Marathon",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Monroe County","Florida Keys","SB 280 protected"],verdict:"warn",note:"Allowed with DBPR, city VACA license, and Fire & Life Safety inspection. No cap, no residency requirement, no day limits.",flag:"Watch: Key West tightening may create spillover pressure in the Middle Keys",source:"https://regulations.comparent.com/regulations/florida/marathon/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"North Fort Myers",state:"FL",region:"Southeast",geo:"Suburban",tags:["Lee County","SW Florida","Lee County posture"],verdict:"pass",note:"Allowed. No cap, no residency requirement, no day limits. Consistent with Lee County's STR-friendly regulatory posture.",flag:null,source:"https://regulations.comparent.com/regulations/florida/north-fort-myers/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Champions Gate",state:"FL",region:"Southeast",geo:"Resort / Entertainment",tags:["Osceola County","Disney corridor","Purpose-built","Investor community"],verdict:"pass",note:"Purpose-built STR and vacation home community near Walt Disney World. Entire premise is investor-oriented. No residency requirement whatsoever.",flag:null,source:"https://regulations.comparent.com/regulations/florida/champions-gate/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Loughman",state:"FL",region:"Southeast",geo:"Resort / Entertainment",tags:["Polk County","Disney corridor","Normalized STR market"],verdict:"pass",note:"Allowed. Disney corridor market where non-owner-occupied vacation rentals are normalized and fully accepted by the community.",flag:null,source:"https://regulations.comparent.com/regulations/florida/loughman/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Maitland",state:"FL",region:"Southeast",geo:"Urban / Suburban",tags:["Orange County","Orlando metro","Airport adjacent"],verdict:"pass",note:"Allowed. No cap, no residency requirement. Close to Orlando International Airport and downtown Orlando.",flag:null,source:"https://regulations.comparent.com/regulations/florida/maitland/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Homosassa",state:"FL",region:"Southeast",geo:"Nature / Rural",tags:["Citrus County","Nature Coast","Springs area"],verdict:"pass",note:"Allowed. DBPR license required. No cap, no residency requirement, no day limits. Florida's Nature Coast is an emerging STR market.",flag:null,source:"https://regulations.comparent.com/regulations/florida/homosassa/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Inverness",state:"FL",region:"Southeast",geo:"Nature / Rural",tags:["Citrus County","Nature Coast","Lake area"],verdict:"pass",note:"Allowed. Permit required. No cap, no residency requirement, no day limits.",flag:null,source:"https://regulations.comparent.com/regulations/florida/inverness/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Lecanto",state:"FL",region:"Southeast",geo:"Nature / Rural",tags:["Citrus County","Nature Coast","Minimal regulation"],verdict:"pass",note:"Allowed. Minimal local restrictions. DBPR license required. No cap, no residency requirement.",flag:null,source:"https://regulations.comparent.com/regulations/florida/lecanto/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Palm Beach Shores",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Palm Beach County","SE Florida","Intracoastal"],verdict:"pass",note:"Allowed. No cap, no residency requirement. Palm Beach County area with strong tourism draw.",flag:null,source:"https://regulations.comparent.com/regulations/florida/palm-beach-shores/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Palm City",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Martin County","Treasure Coast","Stuart adjacent"],verdict:"pass",note:"Allowed. No cap, no ownership restriction. Treasure Coast market adjacent to Stuart.",flag:null,source:"https://regulations.comparent.com/regulations/florida/palm-city/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Hillsboro Beach",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Broward County","SE Florida","SB 280 protected","Beachfront"],verdict:"pass",note:"Allowed in residential zones. No cap. Florida SB 280 protects from ban.",flag:null,source:"https://regulations.comparent.com/regulations/florida/hillsboro-beach/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Fort Walton Beach",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Okaloosa County","Panhandle","Emerald Coast","R-1/R-2 eligible"],verdict:"pass",note:"RESTRICTED label but R-1, R1E, and R2 residential zones are explicitly eligible. No day limits, no cap, no residency requirement. Okaloosa County 4% TDT.",flag:null,source:"https://regulations.comparent.com/regulations/florida/fort-walton-beach/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Cocoa Beach",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Brevard County","Space Coast","Kennedy SC adjacent"],verdict:"pass",note:"RESTRICTED label but RS-1 residential district is eligible — focus is on safety/noise compliance, not prohibition. No day limits, no cap, no residency requirement.",flag:null,source:"https://regulations.comparent.com/regulations/florida/cocoa-beach/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Bradenton Beach",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Manatee County","Anna Maria Island","Gulf island"],verdict:"pass",note:"RESTRICTED label but no day limits, no cap, no residency requirement. Occupancy limits only (Modified 2+2 rule based on CO).",flag:null,source:"https://regulations.comparent.com/regulations/florida/bradenton-beach/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Indian Rocks Beach",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Pinellas County","Gulf barrier island","Multiple residential zones"],verdict:"pass",note:"RESTRICTED label but S, RM1, RM2, and CT residential zones are all eligible. No day limits, no cap, no residency requirement. Annual registration + safety inspection.",flag:null,source:"https://regulations.comparent.com/regulations/florida/indian-rocks-beach/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Kissimmee (resort zones)",state:"FL",region:"Southeast",geo:"Resort / Entertainment",tags:["Osceola County","Windsor Hills","Reunion Resort","Disney corridor"],verdict:"warn",note:"RESTRICTED label. Resort subdivisions (Windsor Hills, Reunion, ChampionsGate) are eligible. No cap, no residency requirement. Parcel-level zoning verification required before purchasing.",flag:"Verify individual parcel zoning — not all residential zones in Kissimmee are eligible",source:"https://regulations.comparent.com/regulations/florida/kissimmee/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:false}},
+  {name:"Fort Myers Beach",state:"FL",region:"Southeast",geo:"Beach / Coastal",tags:["Lee County","Estero Island","Post-Ian recovery"],verdict:"warn",note:"RESTRICTED label but allowed in residential zones. No cap, no day limits, no residency requirement. Market still recovering from Hurricane Ian (2022).",flag:"Post-Hurricane Ian: inventory significantly below pre-2022 levels; verify property rebuild compliance",source:"https://regulations.comparent.com/regulations/florida/fort-myers-beach/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+
+  // ── TEXAS ──────────────────────────────────────────────────────────
+  {name:"Port Aransas",state:"TX",region:"South Central",geo:"Beach / Coastal",tags:["Nueces County","Gulf Coast","Island beach town","Tourism economy"],verdict:"pass",note:"STRs are the economic core of this island community. No cap, no residency requirement, no day limits. $50/2yr permit. No Texas state preemption but city has no interest in restricting.",flag:null,source:"https://regulations.comparent.com/regulations/texas/port-aransas/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Galveston",state:"TX",region:"South Central",geo:"Beach / Coastal",tags:["Galveston County","Gulf barrier island","Island-wide program","Historic + beach"],verdict:"pass",note:"Island-wide registration. No zoning ban on residential, no cap, no residency requirement, no day limits. $250/yr. Party-house ordinance enforced but no supply limits.",flag:null,source:"https://regulations.comparent.com/regulations/texas/galveston/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Rockport",state:"TX",region:"South Central",geo:"Beach / Coastal",tags:["Aransas County","TX Gulf Coast","Coastal town"],verdict:"pass",note:"Allowed. Permit required. No cap, no residency requirement, no day limits. Coastal fishing and tourism economy.",flag:null,source:"https://regulations.comparent.com/regulations/texas/rockport/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Port Isabel",state:"TX",region:"South Central",geo:"Beach / Coastal",tags:["Cameron County","South Padre adjacent","Gulf Coast"],verdict:"pass",note:"Allowed. South Padre Island-adjacent market. No cap, no residency requirement, no day limits.",flag:null,source:"https://regulations.comparent.com/regulations/texas/port-isabel/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Pflugerville",state:"TX",region:"South Central",geo:"Urban / Suburban",tags:["Travis County","Austin metro","Suburban"],verdict:"pass",note:"Allowed. Austin suburb. No cap, no residency requirement, no day limits confirmed.",flag:null,source:"https://regulations.comparent.com/regulations/texas/pflugerville/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Aransas Pass",state:"TX",region:"South Central",geo:"Beach / Coastal",tags:["Aransas County","TX Gulf Coast","Corpus Christi area"],verdict:"pass",note:"Allowed. Gulf Coast. No cap, no residency requirement confirmed.",flag:null,source:"https://regulations.comparent.com/regulations/texas/aransas-pass/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Seadrift",state:"TX",region:"South Central",geo:"Beach / Coastal",tags:["Calhoun County","TX Gulf Coast","Small coastal town"],verdict:"pass",note:"Allowed. Small coastal community. Permit required. No cap, no residency requirement.",flag:null,source:"https://regulations.comparent.com/regulations/texas/seadrift/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Jefferson",state:"TX",region:"South Central",geo:"Nature / Rural",tags:["Marion County","E. Texas","Historic town","Caddo Lake"],verdict:"pass",note:"Allowed. Historic East Texas town near Caddo Lake. Permit required. No cap, no residency requirement.",flag:null,source:"https://regulations.comparent.com/regulations/texas/jefferson/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+
+  // ── NORTH CAROLINA ──────────────────────────────────────────────────
+  {name:"Nags Head",state:"NC",region:"Southeast",geo:"Beach / Coastal",tags:["Dare County","Outer Banks","Allowed every zone","$25/yr"],verdict:"pass",note:"Allowed in every single zoning district — most permissive market in NC. No cap, no residency requirement, no day limits. $25/yr registration.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/nags-head/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Ocean Isle Beach",state:"NC",region:"Southeast",geo:"Beach / Coastal",tags:["Brunswick County","Brunswick Islands","Minimal barriers"],verdict:"pass",note:"Accommodations account registration with town only. No cap, no ownership restriction, no day limits. Extremely low barrier to entry.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/ocean-isle-beach/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Surf City",state:"NC",region:"Southeast",geo:"Beach / Coastal",tags:["Pender County","Topsail Island","Beach resort"],verdict:"pass",note:"Allowed. Permit required. No cap, no residency requirement, no day limits. Topsail Island coastal resort market.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/surf-city/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Dare County (unincorporated)",state:"NC",region:"Southeast",geo:"Beach / Coastal",tags:["Dare County","Outer Banks","Hatteras adjacent","Unincorporated OBX"],verdict:"pass",note:"County-level framework. No cap, no residency requirement, no day limits. Covers Outer Banks properties outside incorporated town limits.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/dare-county/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Carteret County (unincorporated)",state:"NC",region:"Southeast",geo:"Beach / Coastal",tags:["Carteret County","Crystal Coast","Emerald Isle area","County-level"],verdict:"pass",note:"Allowed at county level. No cap, no day limits. Covers unincorporated Crystal Coast and Emerald Isle area properties.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/carteret-county/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Hatteras",state:"NC",region:"Southeast",geo:"Beach / Coastal",tags:["Dare County","Outer Banks","National Seashore adjacent"],verdict:"pass",note:"Allowed. No cap, no residency requirement. Outer Banks community adjacent to Cape Hatteras National Seashore.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/hatteras/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Avery County (unincorporated)",state:"NC",region:"Southeast",geo:"Mountain / Appalachian",tags:["Avery County","Banner Elk adjacent","Sugar Mountain adjacent","High Country"],verdict:"pass",note:"No county STR ordinance for unincorporated areas. Occupancy tax registration required. No residency requirement, no cap, no day limits. Most cabin inventory is in unincorporated Avery County.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/avery-county/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Beech Mountain",state:"NC",region:"Southeast",geo:"Mountain / Appalachian",tags:["Avery/Watauga Counties","Highest eastern US town","Ski resort","High Country"],verdict:"pass",note:"STRs allowed town-wide with safety compliance checklist (smoke detectors, fire extinguishers, bear-resistant trash). 6% occupancy tax. No residency requirement, no cap, no day limits.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/beech-mountain/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Ashe County (unincorporated)",state:"NC",region:"Southeast",geo:"Mountain / Appalachian",tags:["Ashe County","New River","West Jefferson adjacent","Allegheny Mtns"],verdict:"pass",note:"No county STR ordinance. Occupancy tax registration required. No residency requirement, no cap, no day limits. New River is a popular paddling destination.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Alleghany County (unincorporated)",state:"NC",region:"Southeast",geo:"Mountain / Appalachian",tags:["Alleghany County","Sparta area","Blue Ridge Pkwy"],verdict:"pass",note:"Minimal regulation. Occupancy tax registration only. No cap, no residency requirement, no day limits.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Newland (Avery County seat)",state:"NC",region:"Southeast",geo:"Mountain / Appalachian",tags:["Avery County","NC High Country","Banner Elk corridor"],verdict:"pass",note:"Allowed. Occupancy tax only. No residency requirement, no cap, no day limits.",flag:null,source:"https://regulations.comparent.com/regulations/north-carolina/newland/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+
+  // ── SOUTH CAROLINA ──────────────────────────────────────────────────
+  {name:"North Myrtle Beach",state:"SC",region:"Southeast",geo:"Beach / Coastal",tags:["Horry County","Grand Strand","Tourism economy","Family beach"],verdict:"pass",note:"Business license + SC accommodations tax (7%). No cap, no residency requirement, no day limits. Tourism-dependent economy makes restrictions politically very unlikely.",flag:null,source:"https://regulations.comparent.com/regulations/south-carolina/north-myrtle-beach/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Hilton Head Island",state:"SC",region:"Southeast",geo:"Beach / Coastal",tags:["Beaufort County","Lowcountry","Resort island","Plantation communities"],verdict:"warn",note:"Allowed for privately-owned residential. No cap, no day limits, no primary residence rule. Annual permit required.",flag:"Verify plantation HOA rules before purchasing — some gated communities restrict STRs independently",source:"https://regulations.comparent.com/regulations/south-carolina/hilton-head-island/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Cherry Grove Beach",state:"SC",region:"Southeast",geo:"Beach / Coastal",tags:["Horry County","Grand Strand","North end"],verdict:"pass",note:"Allowed. Business license + tax compliance. No cap, no residency requirement, no day limits.",flag:null,source:"https://regulations.comparent.com/regulations/south-carolina/cherry-grove-beach/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Anderson County",state:"SC",region:"Southeast",geo:"Nature / Rural",tags:["Anderson County","Lake Hartwell","Upstate SC","Lake access"],verdict:"pass",note:"Allowed at county level. No cap, no residency requirement, no day limits. Lake Hartwell and Upstate SC recreational market.",flag:null,source:"https://regulations.comparent.com/regulations/south-carolina/anderson-county/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Oconee County",state:"SC",region:"Southeast",geo:"Mountain / Appalachian",tags:["Oconee County","Blue Ridge foothills","Lake Keowee","Upstate SC"],verdict:"pass",note:"Allowed at county level. No permit cap, no residency requirement, no day limits. Lake Keowee and Blue Ridge foothills market.",flag:null,source:"https://regulations.comparent.com/regulations/south-carolina/oconee-county/",comparent:"Allowed",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+
+  // ── VIRGINIA ──────────────────────────────────────────────────────
+  {name:"Virginia Beach (Sandbridge)",state:"VA",region:"Mid-Atlantic",geo:"Beach / Coastal",tags:["Virginia Beach","Sandbridge SSD","By-right eligible","Atlantic Coast"],verdict:"pass",note:"All properties in Sandbridge Special Service District are by-right eligible. No owner-occupancy requirement, no day limits, no cap. Annual zoning permit + $1M liability insurance required.",flag:null,source:"https://planning.virginiabeach.gov/permits/short-term-rental",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Wintergreen Resort (Nelson County)",state:"VA",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Nelson County","Blue Ridge Mountains","Ski resort","Appalachian Trail"],verdict:"pass",note:"Fully unrestricted — both owner-occupied and non-owner-occupied. No permit cap, no day limits, no residency requirement. Purpose-built resort community.",flag:null,source:"https://www.gosummer.com/post/virginia-short-term-rental-laws",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Rileyville / Page County rural",state:"VA",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Page County","Shenandoah Valley","Virtually unregulated","Shenandoah River"],verdict:"pass",note:"Virtually no local STR regulation. State TOT registration only. One of Virginia's most permissive STR environments. Shenandoah Valley market.",flag:null,source:"https://www.gosummer.com/post/virginia-short-term-rental-laws",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Page County / Luray",state:"VA",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Page County","Luray Caverns","500K+ visitors/yr","Shenandoah NP"],verdict:"pass",note:"Non-owner occupied explicitly allowed under Lodging House category. Special Use Permit required. No cap, no day limits. Half a million annual visitors to Luray Caverns.",flag:null,source:"https://local.theoffersheet.com/legal/luray-va/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Bath County / Hot Springs",state:"VA",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Bath County","The Homestead adjacent","Allegheny Highlands","Springs"],verdict:"pass",note:"County-level tax + business license only. No local STR ordinance. No residency requirement, no cap, no day limits. Adjacent to The Homestead resort.",flag:null,source:"https://local.theoffersheet.com/legal/shenandoah-valley-va/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Rockbridge County / Lexington",state:"VA",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Rockbridge County","Natural Bridge","VMI / W&L","Blue Ridge foothills"],verdict:"pass",note:"Rural county with minimal STR regulation. Business license + TOT. No residency requirement, no cap, no day limits.",flag:null,source:"https://local.theoffersheet.com/legal/shenandoah-valley-va/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Shenandoah County (unincorporated)",state:"VA",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Shenandoah County","Bryce Resort area","Basye","Edinburg","Shenandoah Valley"],verdict:"warn",note:"STRs allowed with Special Use Permit in R-2 and agricultural zones. No residency requirement, no cap, no day limits.",flag:"SUP required — planning commission review process is not automatic",source:"https://local.theoffersheet.com/legal/shenandoah-valley-va/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Virginia Beach (Oceanfront Resort District)",state:"VA",region:"Mid-Atlantic",geo:"Beach / Coastal",tags:["Virginia Beach","Oceanfront Resort District","CUP process"],verdict:"warn",note:"Non-owner occupied allowed via Conditional Use Permit from City Council. No day limits once approved, no cap.",flag:"City Council CUP approval required — not guaranteed; process can take months",source:"https://planning.virginiabeach.gov/permits/short-term-rental",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+
+  // ── ALABAMA ──────────────────────────────────────────────────────
+  {name:"Gulf Shores",state:"AL",region:"Southeast",geo:"Beach / Coastal",tags:["Baldwin County","Alabama Gulf Coast","6.9M visitors/yr","White sand beaches"],verdict:"pass",note:"Business license + annual safety inspection + lodging tax. No cap, no residency requirement, no day limits. 6.9 million annual visitors — one of the Gulf's premier beach destinations.",flag:null,source:"https://regulations.comparent.com/regulations/alabama/gulf-shores/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Orange Beach",state:"AL",region:"Southeast",geo:"Beach / Coastal",tags:["Baldwin County","Alabama Gulf Coast","32 miles beach","Marina"],verdict:"pass",note:"Business license required. Local property manager must be designated. No residency requirement, no cap, no day limits. Combined 9% lodging tax.",flag:null,source:"https://regulations.comparent.com/regulations/alabama/orange-beach/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Baldwin County (unincorporated)",state:"AL",region:"Southeast",geo:"Beach / Coastal",tags:["Baldwin County","AL Gulf Coast","Most permissive","County-level"],verdict:"pass",note:"County-level registration + lodging tax only. Most permissive regulatory framework on Alabama's Gulf Coast. No residency requirement, no cap, no day limits.",flag:null,source:"https://regulations.comparent.com/regulations/alabama/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+
+  // ── TENNESSEE ──────────────────────────────────────────────────────
+  {name:"Sevier County (unincorporated)",state:"TN",region:"Southeast",geo:"Mountain / Appalachian",tags:["Smoky Mountains","6,500+ active STRs","GSMNP adjacent","Largest cabin market SE"],verdict:"pass",note:"Annual fire safety inspection permit ($250/yr) + state/county taxes. No residency requirement, no cap, no day limits. Tennessee STR Act limits what local govts can restrict. 6,500+ active STRs — largest mountain cabin market in the Southeast.",flag:null,source:"https://www.seviercountytn.gov/news_detail_T2_R68.php",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Gatlinburg (tourist zones)",state:"TN",region:"Southeast",geo:"Mountain / Appalachian",tags:["Monroe County","Tourist Residency permit","GSMNP gateway","Ski resort"],verdict:"warn",note:"Non-owner occupied allowed via Tourist Residency Permit in designated tourist zoning districts. No day limits, no cap within eligible zones.",flag:"Verify individual parcel zoning — R-2A and some residential zones are excluded",source:"https://regulations.comparent.com/regulations/tennessee/gatlinburg/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Memphis",state:"TN",region:"Southeast",geo:"Urban / Suburban",tags:["Shelby County","Music tourism","Blues + soul","Beale Street"],verdict:"pass",note:"Non-owner occupied Airbnbs allowed. Permit required. No cap, no day limits. Music and cultural tourism drives steady year-round demand.",flag:null,source:"https://regulations.comparent.com/regulations/tennessee/memphis/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+
+  // ── WEST VIRGINIA ──────────────────────────────────────────────────
+  {name:"Pocahontas County",state:"WV",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Snowshoe Mountain","Greenbrier River Trail","Seneca Rocks adjacent","Ski + outdoor"],verdict:"pass",note:"Business license + state/local occupancy tax only. No local STR ordinance. No residency requirement, no cap, no day limits. WV's most active mountain tourism county.",flag:null,source:"https://awning.com/airbnb-management/snowshoe-west-virginia",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Tucker County",state:"WV",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Canaan Valley Resort","Blackwater Falls SP","Dolly Sods Wilderness","Davis / Thomas"],verdict:"pass",note:"No local STR ordinance. Tax registration only. No residency requirement, no cap, no day limits. Davis and Thomas are charming mountain arts communities.",flag:null,source:"https://www.checkmaterentals.com/blog/west-virginia-short-term-rental-rules",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Pendleton County",state:"WV",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Seneca Rocks","Spruce Knob","Monongahela NF","Smoke Hole Canyon"],verdict:"pass",note:"Minimal regulation. State tax + basic business license only. No residency requirement, no cap, no day limits. Home of Seneca Rocks and Spruce Knob (highest peak in WV).",flag:null,source:"https://www.checkmaterentals.com/blog/west-virginia-short-term-rental-rules",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Randolph County",state:"WV",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Elkins","Cheat Mountain","Monongahela NF","Stonewall Resort"],verdict:"pass",note:"Business license + state lodging tax. No local STR ordinance. No residency requirement, no cap, no day limits. Davis & Elkins College anchors Elkins.",flag:null,source:"https://www.checkmaterentals.com/blog/west-virginia-short-term-rental-rules",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Greenbrier County",state:"WV",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["The Greenbrier Resort","Lewisburg","Greenbrier River Trail","Arts community"],verdict:"pass",note:"Tax + business license only. No local STR cap or residency requirement. Lewisburg is one of WV's most charming small cities. Adjacent to The Greenbrier luxury resort.",flag:null,source:"https://www.checkmaterentals.com/blog/west-virginia-short-term-rental-rules",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Hampshire / Hardy County",state:"WV",region:"Mid-Atlantic",geo:"Mountain / Appalachian",tags:["Lost River SP","Capon Bridge","Eastern Panhandle","DC exurban"],verdict:"pass",note:"Minimal county regulation. Tax + business license only. No residency requirement, no cap. Growing DC-exurban cabin and retreat market.",flag:null,source:"https://www.checkmaterentals.com/blog/west-virginia-short-term-rental-rules",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+
+  // ── KENTUCKY ──────────────────────────────────────────────────────
+  {name:"Powell County (Red River Gorge)",state:"KY",region:"Southeast",geo:"Mountain / Appalachian",tags:["Red River Gorge","Natural Bridge SP","Rock climbing","ATV trails"],verdict:"pass",note:"No local STR ordinance. State 6% sales tax + 1% transient room tax. No residency requirement, no cap, no day limits. Kentucky's fastest-growing STR market.",flag:null,source:"https://awning.com/post/kentucky-short-term-rental-laws",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Menifee County",state:"KY",region:"Southeast",geo:"Mountain / Appalachian",tags:["Daniel Boone NF","Cave Run Lake","ATV trails","Red River Gorge fringe"],verdict:"pass",note:"Unregulated at county level. State taxes only. No residency requirement, no cap, no day limits. Lower price points than adjacent Powell County.",flag:null,source:"https://awning.com/post/kentucky-short-term-rental-laws",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Wolfe County",state:"KY",region:"Southeast",geo:"Mountain / Appalachian",tags:["Natural Bridge SP","Nada Tunnel","Clifty Wilderness","Red River area"],verdict:"pass",note:"No local STR ordinance. State tax only. No residency requirement, no cap, no day limits. Gateway to Natural Bridge State Park and Clifty Wilderness.",flag:null,source:"https://awning.com/post/kentucky-short-term-rental-laws",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"McCreary County",state:"KY",region:"Southeast",geo:"Mountain / Appalachian",tags:["Big South Fork NRA","Cumberland Falls SP","Daniel Boone NF","Whitley City"],verdict:"pass",note:"No local STR ordinance. State + county taxes only. No residency requirement, no cap, no day limits. Big South Fork and Cumberland Falls are major tourism draws.",flag:null,source:"https://awning.com/post/kentucky-short-term-rental-laws",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Jackson County / Berea area",state:"KY",region:"Southeast",geo:"Mountain / Appalachian",tags:["Daniel Boone NF","Berea College","I-75 corridor","Appalachian foothills"],verdict:"pass",note:"No city/county STR ordinance in unincorporated areas. State taxes only. No residency requirement, no cap, no day limits.",flag:null,source:"https://awning.com/post/kentucky-short-term-rental-laws",comparent:"Unregulated",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+
+  // ── GEORGIA ──────────────────────────────────────────────────────
+  {name:"Fannin County / Blue Ridge (unincorporated)",state:"GA",region:"Southeast",geo:"Mountain / Appalachian",tags:["Lake Blue Ridge","Cherry Log","Aska Road corridor","$361 average daily rate"],verdict:"pass",note:"$225/yr accommodation excise tax certificate + annual renewal. No residency requirement, no cap, no day limits. Highest ADR in SE Appalachians — outperforms Gatlinburg and Asheville.",flag:null,source:"https://staystra.com/blue-ridge-georgia-vacation-rental-market-2026/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Gilmer County / Ellijay",state:"GA",region:"Southeast",geo:"Mountain / Appalachian",tags:["Ellijay","Coosawattee River","Georgia apple country","Aska Road adjacent"],verdict:"pass",note:"County tax + business license only. No local STR ordinance restricting non-owner occupied. No cap, no day limits. Adjacent to Fannin County cabin market.",flag:null,source:"https://regulations.comparent.com/regulations/georgia/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Union County / Blairsville",state:"GA",region:"Southeast",geo:"Mountain / Appalachian",tags:["Vogel State Park","Brasstown Bald","Lake Nottely","NE Georgia"],verdict:"pass",note:"Minimal local regulation. Tax + business license only. No residency requirement, no cap, no day limits. Brasstown Bald is Georgia's highest peak at 4,784 ft.",flag:null,source:"https://regulations.comparent.com/regulations/georgia/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Savannah (unincorporated Chatham County)",state:"GA",region:"Southeast",geo:"Urban / Suburban",tags:["Chatham County","Savannah adjacent","Coastal Georgia","Historic area"],verdict:"warn",note:"More permissive than the city of Savannah. STR certificate + zoning compliance required. Some unincorporated areas allow non-owner occupied without caps.",flag:"Savannah city limits fail (owner-occupancy required in residential zones) — verify your parcel is in unincorporated Chatham County",source:"https://www.bnbcalc.com/blog/short-term-rental-regulation/Chatham-County-Georgia-Guide",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"White County / Helen",state:"GA",region:"Southeast",geo:"Mountain / Appalachian",tags:["Alpine Helen","Chattahoochee NF","Tubing","Bavarian village"],verdict:"pass",note:"County-level tax + business license. Helen is a unique Bavarian-themed mountain resort town attracting millions of visitors. No cap, no residency requirement, no day limits.",flag:null,source:"https://regulations.comparent.com/regulations/georgia/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+
+  // ── ARIZONA ──────────────────────────────────────────────────────
+  {name:"Scottsdale",state:"AZ",region:"Southwest",geo:"Urban / Suburban",tags:["Maricopa County","AZ state preemption","Desert resort","Luxury market"],verdict:"pass",note:"Arizona SB 1350 (2017) makes it illegal for cities to ban residential STRs. Allowed in SFH, condo, and townhome. License + $500K liability insurance + neighbor notification required. No residency requirement, no cap.",flag:null,source:"https://regulations.comparent.com/regulations/arizona/scottsdale/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Sedona",state:"AZ",region:"Southwest",geo:"Nature / Rural",tags:["Yavapai / Coconino Co","Red rocks","AZ state preemption","Vortex tourism"],verdict:"warn",note:"AZ SB 1350 protects non-owner occupied residential STRs from being banned. Permit + TPT license required. No day limits, no cap.",flag:"City is actively lobbying legislature for cap authority — elevated political risk; SB 1076 cap bill is currently dead but may return",source:"https://regulations.comparent.com/regulations/arizona/sedona/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Lake Havasu City",state:"AZ",region:"Southwest",geo:"Nature / Rural",tags:["Mohave County","Lake Havasu","London Bridge","AZ preemption","Boating"],verdict:"pass",note:"AZ state preemption applies. SFH, condo, townhome all eligible. No day limits, no cap, no residency requirement. Strong spring break and boating tourism.",flag:null,source:"https://regulations.comparent.com/regulations/arizona/lake-havasu-city/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Flagstaff",state:"AZ",region:"Southwest",geo:"Mountain / Appalachian",tags:["Coconino County","Ponderosa pine","Grand Canyon adjacent","NAU university"],verdict:"pass",note:"AZ preemption applies. Residential STRs allowed. No residency requirement, no day limits. Year-round demand from Grand Canyon tourists and NAU.",flag:null,source:"https://regulations.comparent.com/regulations/arizona/flagstaff/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Tucson",state:"AZ",region:"Southwest",geo:"Urban / Suburban",tags:["Pima County","University of AZ","Sonoran Desert","Saguaro NP"],verdict:"pass",note:"AZ preemption applies. No ban, no cap, no owner-occupancy requirement. Permit + TPT license required. Year-round demand from UA and Saguaro National Park.",flag:null,source:"https://regulations.comparent.com/regulations/arizona/tucson/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+  {name:"Show Low / White Mountains",state:"AZ",region:"Southwest",geo:"Mountain / Appalachian",tags:["Navajo County","White Mountains","Ski area","Cool summers"],verdict:"pass",note:"AZ preemption applies. Residential STRs allowed. No residency requirement. Cool mountain climate draws Phoenix/Tucson residents in summer.",flag:null,source:"https://regulations.comparent.com/regulations/arizona/",comparent:"Restricted",checks:{residential:true,nonOwner:true,noDayLimit:true,noCap:true}},
+];
+
+const GEO_TYPES = [...new Set(MARKETS.map(m => m.geo))].sort();
+const STATES = [...new Set(MARKETS.map(m => m.state))].sort();
+
+let activeGeo = "all", activeVerdict = "all", activeState = "all", searchQ = "";
+
+function buildFilters() {
+  const tf = document.getElementById('type-filters');
+  tf.innerHTML = `<button class="filter-btn active" data-g="all"><span>All types</span><span class="count-pill">${MARKETS.length}</span></button>`;
+  GEO_TYPES.forEach(g => {
+    const cnt = MARKETS.filter(m => m.geo === g).length;
+    tf.innerHTML += `<button class="filter-btn" data-g="${g}"><span>${g}</span><span class="count-pill">${cnt}</span></button>`;
+  });
+  tf.addEventListener('click', e => {
+    const b = e.target.closest('[data-g]'); if (!b) return;
+    document.querySelectorAll('[data-g]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); activeGeo = b.dataset.g; render();
+  });
+
+  const sf = document.getElementById('state-filters');
+  sf.innerHTML = `<button class="state-btn active" data-s="all">ALL</button>`;
+  STATES.forEach(s => { sf.innerHTML += `<button class="state-btn" data-s="${s}">${s}</button>`; });
+  sf.addEventListener('click', e => {
+    const b = e.target.closest('[data-s]'); if (!b) return;
+    document.querySelectorAll('[data-s]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); activeState = b.dataset.s; render();
+  });
+
+  document.querySelectorAll('.status-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.status-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); activeVerdict = b.dataset.v; render();
+    });
+  });
+
+  document.getElementById('search').addEventListener('input', e => { searchQ = e.target.value.toLowerCase(); render(); });
+  document.getElementById('sort-select').addEventListener('change', render);
+}
+
+function getFiltered() {
+  return MARKETS.filter(m => {
+    if (activeGeo !== "all" && m.geo !== activeGeo) return false;
+    if (activeVerdict !== "all" && m.verdict !== activeVerdict) return false;
+    if (activeState !== "all" && m.state !== activeState) return false;
+    if (searchQ && !`${m.name} ${m.state} ${m.geo} ${m.tags.join(' ')} ${m.note}`.toLowerCase().includes(searchQ)) return false;
+    return true;
+  });
+}
+
+function getSorted(arr) {
+  const s = document.getElementById('sort-select').value;
+  return [...arr].sort((a,b) => {
+    if (s === 'name') return a.name.localeCompare(b.name);
+    if (s === 'state') return a.state.localeCompare(b.state) || a.name.localeCompare(b.name);
+    if (s === 'pass-first') { if (a.verdict !== b.verdict) return a.verdict === 'pass' ? -1 : 1; return a.name.localeCompare(b.name); }
+    if (s === 'warn-first') { if (a.verdict !== b.verdict) return a.verdict === 'warn' ? -1 : 1; return a.name.localeCompare(b.name); }
+    return 0;
+  });
+}
+
+function render() {
+  const filtered = getFiltered();
+  const sorted = getSorted(filtered);
+  const passes = filtered.filter(m => m.verdict === 'pass').length;
+  const warns = filtered.filter(m => m.verdict === 'warn').length;
+  const states = new Set(filtered.map(m => m.state)).size;
+
+  document.getElementById('s-shown').textContent = filtered.length;
+  document.getElementById('s-pass').textContent = passes;
+  document.getElementById('s-warn').textContent = warns;
+  document.getElementById('s-states').textContent = states;
+  document.getElementById('result-count').textContent = filtered.length;
+
+  const cards = document.getElementById('cards');
+  if (!sorted.length) {
+    cards.innerHTML = '<div class="empty-state"><h3>No markets match</h3><p>Try adjusting your filters or search terms.</p></div>';
+    return;
+  }
+
+  cards.innerHTML = sorted.map((m, i) => `
+    <div class="card ${m.verdict}" style="animation-delay:${Math.min(i * 0.03, 0.4)}s">
+      <div class="card-header">
+        <div>
+          <div class="card-title">${m.name}</div>
+          <div class="card-sub">${m.state} &nbsp;·&nbsp; ${m.geo} &nbsp;·&nbsp; Comparent: <em>${m.comparent}</em></div>
+        </div>
+        <span class="status-badge ${m.verdict === 'pass' ? 'badge-pass' : 'badge-warn'}">${m.verdict === 'pass' ? 'Qualifies' : 'Conditional'}</span>
+      </div>
+      <div class="card-tags">
+        <span class="tag geo">${m.geo}</span>
+        ${m.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+      </div>
+      <div class="criteria-checks">
+        <div class="check-item ok"><span class="check-mark">✓</span> Residential zoning</div>
+        <div class="check-item ok"><span class="check-mark">✓</span> Non-owner occupied</div>
+        <div class="check-item ok"><span class="check-mark">✓</span> No day limits</div>
+        <div class="check-item ${m.checks.noCap ? 'ok' : 'no'}"><span class="check-mark">${m.checks.noCap ? '✓' : '~'}</span> No ban / cap</div>
+      </div>
+      <div class="card-note">${m.note}</div>
+      ${m.flag ? `<div class="card-flag">${m.flag}</div>` : ''}
+      <div class="card-source"><a href="${m.source}" target="_blank">View source →</a></div>
+    </div>
+  `).join('');
+}
+
+buildFilters();
+render();
+</script>
+</body>
+</html>
